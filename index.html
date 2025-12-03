@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Infográfico interativo sobre o cenário da Engenharia no Brasil e em Goiás, com foco na Indústria 4.0 e projeções futuras.">
+    <meta name="author" content="Antonio Balduino Neto">
+    <title>Radar Estratégico: Engenharia Brasil & Goiás 4.0</title>
+    
+    <!-- Tailwind CSS (Estilização) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes Google (Tipografia) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (Ícones Vetoriais) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* --- Configurações de Design System --- */
+        :root {
+            --bg-deep: #0f172a;
+            --bg-card: #1e293b;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 20%),
+                              radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 20%);
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- Glassmorphism Cards --- */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Elementos de UI --- */
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), transparent);
+            border-radius: 2px;
+        }
+
+        .intro-text {
+            color: #94a3b8; /* slate-400 */
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            border-left: 3px solid rgba(59, 130, 246, 0.3);
+            padding-left: 1rem;
+        }
+
+        .highlight-text {
+            background: linear-gradient(120deg, #60a5fa 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Indicador de Interatividade --- */
+        .click-hint {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            animation: pulse-soft 2s infinite;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; border-color: rgba(255,255,255,0.3); }
+        }
+
+        /* --- Animações de Entrada --- */
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter { animation: fade-in-up 0.6s ease-out forwards; opacity: 0; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* --- Detalhes Expansíveis --- */
+        .detail-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1), opacity 0.5s ease;
+            opacity: 0;
+            border-left: 2px solid var(--accent-amber);
+        }
+        .detail-box.open {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 1rem;
+            padding-top: 0.5rem;
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease;
+        }
+
+        /* --- Timeline Simulator Styles --- */
+        .timeline-step {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+            opacity: 0; 
+            transform: translateX(-10px);
+            transition: all 0.5s ease;
+        }
+        .timeline-step.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -9px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid white;
+        }
+        .timeline-container.active {
+            display: block;
+            animation: fade-in-up 0.5s ease forwards;
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="antialiased min-h-screen p-4 md:p-8 lg:p-12">
+
+    <!-- CABEÇALHO -->
+    <header class="max-w-7xl mx-auto mb-16 text-center animate-enter">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-900/30 border border-blue-500/30 text-blue-300 text-xs font-mono mb-4">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+            </span>
+            RELATÓRIO DE INTELIGÊNCIA ESTRATÉGICA 2024-2025
+        </div>
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-4">
+            Engenharia <span class="highlight-text">Brasil & Goiás</span>
+        </h1>
+        <p class="text-xl text-slate-400 max-w-2xl mx-auto">
+            Da crise de talentos à revolução 4.0: Uma análise didática e integrada dos gaps, demandas regionais e o futuro da profissão.
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto space-y-20">
+
+        <!-- SEÇÃO 1: KPI DASHBOARD -->
+        <section class="animate-enter delay-1">
+            <h2 class="text-3xl font-bold text-white section-title">1. O Paradoxo do Mercado</h2>
+            
+            <p class="intro-text">
+                O Brasil vive um cenário contraditório: existe um <strong>déficit severo de profissionais qualificados</strong> para a nova economia, ao mesmo tempo em que a engenharia tradicional mantém taxas de ocupação altíssimas. Os indicadores abaixo revelam a urgência de uma atualização profissional.
+                <br><span class="text-xs text-blue-400 mt-2 block"><i data-lucide="info" class="inline w-3 h-3"></i> Clique nos cartões abaixo para ver o insight estratégico.</span>
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Card Deficit -->
+                <div class="glass-card rounded-2xl p-6 relative overflow-hidden group cursor-pointer border-l-4 border-l-rose-500" onclick="toggleDetails('kpi-deficit')">
+                    <div class="flex justify-between items-start mb-2">
+                        <p class="text-sm font-mono text-rose-400">DÉFICIT NACIONAL</p>
+                        <span class="click-hint text-rose-300"><i data-lucide="mouse-pointer-2" width="12"></i> Clique</span>
+                    </div>
+                    <h3 class="text-4xl font-bold text-white">75.000</h3>
+                    <p class="text-slate-400 text-sm mt-2">Profissionais faltantes em alta tecnologia.</p>
+                    <div class="mt-4 pt-4 border-t border-slate-700/50 text-xs text-slate-500 font-mono">
+                        Fonte: CNI | Período: 2023-2024
+                    </div>
+                    <div id="kpi-deficit" class="detail-box bg-slate-800/50 p-3 rounded text-sm text-slate-300">
+                        <strong>Insight Estratégico:</strong> Este número não se refere a engenheiros recém-formados genéricos, mas a especialistas em automação, dados e liderança técnica. O mercado está faminto por quem domina a "Engenharia 4.0".
+                    </div>
+                </div>
+
+                <!-- Card Gap Regional -->
+                <div class="glass-card rounded-2xl p-6 relative overflow-hidden group cursor-pointer border-l-4 border-l-amber-500" onclick="toggleDetails('kpi-regional')">
+                    <div class="flex justify-between items-start mb-2">
+                        <p class="text-sm font-mono text-amber-400">GAP INDUSTRIAL (GO)</p>
+                        <span class="click-hint text-amber-300"><i data-lucide="mouse-pointer-2" width="12"></i> Clique</span>
+                    </div>
+                    <h3 class="text-4xl font-bold text-white">486k</h3>
+                    <p class="text-slate-400 text-sm mt-2">Vagas de qualificação (Técnicas/Sup).</p>
+                    <div class="mt-4 pt-4 border-t border-slate-700/50 text-xs text-slate-500 font-mono">
+                        Fonte: CNI/FIEG | Projeção: Até 2027
+                    </div>
+                    <div id="kpi-regional" class="detail-box bg-slate-800/50 p-3 rounded text-sm text-slate-300">
+                        <strong>Insight Estratégico:</strong> Em Goiás, o "chão de fábrica" está se modernizando mais rápido que a escola. O SENAI é o parceiro chave aqui para suprir a base técnica, enquanto as faculdades devem focar na gestão dessa nova tecnologia.
+                    </div>
+                </div>
+
+                <!-- Card Ocupação -->
+                <div class="glass-card rounded-2xl p-6 relative overflow-hidden group cursor-pointer border-l-4 border-l-emerald-500" onclick="toggleDetails('kpi-ocupacao')">
+                    <div class="flex justify-between items-start mb-2">
+                        <p class="text-sm font-mono text-emerald-400">TAXA DE OCUPAÇÃO</p>
+                        <span class="click-hint text-emerald-300"><i data-lucide="mouse-pointer-2" width="12"></i> Clique</span>
+                    </div>
+                    <h3 class="text-4xl font-bold text-white">92%</h3>
+                    <p class="text-slate-400 text-sm mt-2">Pleno emprego técnico registrado.</p>
+                    <div class="mt-4 pt-4 border-t border-slate-700/50 text-xs text-slate-500 font-mono">
+                        Fonte: CONFEA/CREA | Dados: 2024
+                    </div>
+                    <div id="kpi-ocupacao" class="detail-box bg-slate-800/50 p-3 rounded text-sm text-slate-300">
+                        <strong>Insight Estratégico:</strong> O mito do "engenheiro Uber" cai por terra aqui. Quem tem CREA ativo está trabalhando. O desafio não é arrumar emprego, mas sim evoluir na carreira para posições de maior valor agregado.
+                    </div>
+                </div>
+
+                <!-- Card Energia -->
+                <div class="glass-card rounded-2xl p-6 relative overflow-hidden group cursor-pointer border-l-4 border-l-blue-500" onclick="toggleDetails('kpi-energy')">
+                    <div class="flex justify-between items-start mb-2">
+                        <p class="text-sm font-mono text-blue-400">CRESCIMENTO ENERGIA</p>
+                        <span class="click-hint text-blue-300"><i data-lucide="mouse-pointer-2" width="12"></i> Clique</span>
+                    </div>
+                    <h3 class="text-4xl font-bold text-white">+36.9%</h3>
+                    <p class="text-slate-400 text-sm mt-2">Expansão do setor elétrico em GO.</p>
+                    <div class="mt-4 pt-4 border-t border-slate-700/50 text-xs text-slate-500 font-mono">
+                        Fonte: ONS/Setor Elétrico | Período: 2023-2024
+                    </div>
+                    <div id="kpi-energy" class="detail-box bg-slate-800/50 p-3 rounded text-sm text-slate-300">
+                        <strong>Insight Estratégico:</strong> Goiás desponta como líder em Energia Solar e Biomassa. O engenheiro eletricista que entende de regulação (Mercado Livre) e sustentabilidade (ESG) é o perfil mais disputado do momento.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: MAPA ESTRATÉGICO GOIÁS -->
+        <section class="animate-enter delay-2">
+            <h2 class="text-3xl font-bold text-white section-title">2. A Matriz de Demanda Goiana</h2>
+            
+            <p class="intro-text">
+                Goiás não é um bloco econômico uniforme. Identificamos <strong>três clusters regionais</strong> com demandas de engenharia muito distintas. Entender essa geografia é vital para direcionar a carreira ou investimentos educacionais.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Coluna 1: Metrópole -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-t-blue-500 hover:bg-slate-800/80 transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400"><i data-lucide="building-2"></i></div>
+                        <div>
+                            <h3 class="text-xl font-bold">Eixo Metropolitano</h3>
+                            <p class="text-xs text-slate-500 font-mono">Goiânia & Aparecida</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+                        Coração financeiro e imobiliário. A demanda é por infraestrutura urbana complexa.
+                    </p>
+                    <ul class="space-y-3 text-sm text-slate-400 border-t border-white/5 pt-4">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="hard-hat" class="w-4 h-4 text-blue-500 mt-0.5"></i>
+                            <span><strong>Construção Civil:</strong> Verticalização de alto padrão.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="map" class="w-4 h-4 text-blue-500 mt-0.5"></i>
+                            <span><strong>Mobilidade:</strong> Soluções de trânsito e saneamento.</span>
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-2">
+                        <p class="text-[10px] text-slate-500 font-mono uppercase mb-2">Instituições de Referência (MEC 2023):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded bg-slate-700 text-xs text-white border border-slate-600">UFG (EECA)</span>
+                            <span class="px-2 py-1 rounded bg-slate-700 text-xs text-white border border-slate-600">PUC Goiás</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna 2: Hub Logístico -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-t-emerald-500 hover:bg-slate-800/80 transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-emerald-500/20 rounded-lg text-emerald-400"><i data-lucide="truck"></i></div>
+                        <div>
+                            <h3 class="text-xl font-bold">Polo Logístico</h3>
+                            <p class="text-xs text-slate-500 font-mono">Anápolis (DAIA)</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+                        O pulmão industrial do estado. Foco total em eficiência produtiva e distribuição.
+                    </p>
+                    <ul class="space-y-3 text-sm text-slate-400 border-t border-white/5 pt-4">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="settings" class="w-4 h-4 text-emerald-500 mt-0.5"></i>
+                            <span><strong>Indústria 4.0:</strong> Automação Farma e Automobilística.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="container" class="w-4 h-4 text-emerald-500 mt-0.5"></i>
+                            <span><strong>Logística:</strong> Porto Seco e integração ferroviária.</span>
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-2">
+                        <p class="text-[10px] text-slate-500 font-mono uppercase mb-2">Parceiros Estratégicos (FIEG 2024):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded bg-slate-700 text-xs text-white border border-slate-600">SENAI (Técnico)</span>
+                            <span class="px-2 py-1 rounded bg-slate-700 text-xs text-white border border-slate-600">UEG</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna 3: Interior Rico -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-t-amber-500 hover:bg-slate-800/80 transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-amber-500/20 rounded-lg text-amber-400"><i data-lucide="wheat"></i></div>
+                        <div>
+                            <h3 class="text-xl font-bold">Sudoeste & Mineração</h3>
+                            <p class="text-xs text-slate-500 font-mono">Rio Verde / Catalão</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+                        Onde a tecnologia encontra o campo. Alta demanda por precisão e sustentabilidade.
+                    </p>
+                    <ul class="space-y-3 text-sm text-slate-400 border-t border-white/5 pt-4">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="sprout" class="w-4 h-4 text-amber-500 mt-0.5"></i>
+                            <span><strong>Agro 4.0:</strong> Drones, IoT e big data no campo.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="mountain" class="w-4 h-4 text-amber-500 mt-0.5"></i>
+                            <span><strong>Mineração ESG:</strong> Extração responsável (Fosfatos/Nióbio).</span>
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-2">
+                        <p class="text-[10px] text-slate-500 font-mono uppercase mb-2">Centros de Ensino (INEP 2023):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded bg-slate-700 text-xs text-white border border-slate-600">IF Goiano</span>
+                            <span class="px-2 py-1 rounded bg-slate-700 text-xs text-white border border-slate-600">UFG (Regional)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: O FUNIL DE FORMAÇÃO -->
+        <section class="animate-enter delay-3">
+            <h2 class="text-3xl font-bold text-white section-title">3. O Gargalo da Formação</h2>
+            
+            <p class="intro-text">
+                Este é o ponto mais crítico. Apesar da alta demanda, o "pipeline" de novos engenheiros está vazando. Taxas de evasão elevadas nos primeiros anos indicam que o modelo tradicional de ensino (muita teoria, pouca prática inicial) está desconectado da realidade do aluno atual.
+            </p>
+
+            <div class="glass-card p-8 rounded-3xl">
+                <div class="flex flex-col md:flex-row gap-10 items-center">
+                    
+                    <!-- Gráfico Visual -->
+                    <div class="w-full md:w-1/2 space-y-8">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-white font-bold flex items-center gap-2"><i data-lucide="brick-wall" class="w-4"></i> Engenharia Civil</span>
+                                <span class="text-rose-400 font-mono font-bold">20.3% Evasão</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+                                <div class="bg-rose-500 h-3 rounded-full shadow-[0_0_10px_rgba(244,63,94,0.5)]" style="width: 20.3%"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-1">Fonte: MEC/INEP (Dados 2023) - Evasão nos 2 primeiros anos.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-white font-bold flex items-center gap-2"><i data-lucide="settings-2" class="w-4"></i> Eng. Mecânica/Produção</span>
+                                <span class="text-rose-400 font-mono font-bold">19.0% Evasão</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+                                <div class="bg-rose-500 h-3 rounded-full shadow-[0_0_10px_rgba(244,63,94,0.5)]" style="width: 19%"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-1">Fonte: MEC/INEP (Dados 2023) - Dificuldade em Cálculo/Física.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-white font-bold flex items-center gap-2"><i data-lucide="user-minus" class="w-4"></i> Interesse por Estágio</span>
+                                <span class="text-rose-400 font-mono font-bold">-24% Queda</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+                                <div class="bg-rose-500 h-3 rounded-full shadow-[0_0_10px_rgba(244,63,94,0.5)]" style="width: 24%"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-1">Fonte: Cia de Estágios (Comparativo 2022-2024).</p>
+                        </div>
+                    </div>
+
+                    <!-- Texto Explicativo -->
+                    <div class="w-full md:w-1/2 border-l border-slate-700 pl-0 md:pl-10">
+                        <h3 class="text-2xl font-bold text-white mb-4">A Crise do Diploma & A Solução</h3>
+                        <p class="text-slate-300 mb-6 leading-relaxed">
+                            A engenharia brasileira vive um momento de redefinição regulatória. O modelo antigo, conteudista e 100% EaD de baixa qualidade, foi alvo de medidas restritivas do MEC em 2024-2025 para preservar a segurança técnica da sociedade.
+                        </p>
+                        
+                        <div class="bg-blue-900/20 border border-blue-500/20 p-5 rounded-xl">
+                            <h4 class="text-blue-400 font-bold text-sm mb-2 flex items-center gap-2">
+                                <i data-lucide="check-circle-2" width="16"></i> O NOVO CAMINHO: DCNs 2019
+                            </h4>
+                            <p class="text-sm text-slate-400 mb-2">
+                                As novas Diretrizes Curriculares Nacionais (DCNs) obrigam os cursos a focar em <strong>Competências</strong> e não apenas conteúdo.
+                            </p>
+                            <ul class="text-xs text-slate-500 list-disc list-inside">
+                                <li>Aprendizagem Baseada em Projetos (PBL) desde o 1º ano.</li>
+                                <li>Fim da separação rígida entre teoria e prática.</li>
+                                <li>Inclusão obrigatória de extensão universitária (curricularização).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: O ENGENHEIRO DO FUTURO (TECH STACK) -->
+        <section class="animate-enter delay-3">
+            <h2 class="text-3xl font-bold text-white section-title">4. Stack de Competências 4.0</h2>
+            
+            <p class="intro-text">
+                Para o engenheiro moderno, o conhecimento técnico específico (ex: cálculo estrutural) é apenas o ponto de partida. O diferencial competitivo reside no domínio das <strong>tecnologias habilitadoras</strong>. Abaixo, listamos as competências transversais mais demandadas pela indústria goiana e nacional.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- Skill 1 -->
+                <div class="bg-slate-800 p-6 rounded-xl hover:bg-slate-750 transition-colors border border-transparent hover:border-blue-500/50 group relative">
+                    <div class="absolute top-4 right-4 text-[10px] text-slate-600 font-mono">Ref: WEF Jobs 2023</div>
+                    <div class="mb-4 text-blue-400 group-hover:scale-110 transition-transform"><i data-lucide="cpu" width="32" height="32"></i></div>
+                    <h4 class="text-lg font-bold text-white mb-2">IoT & Digital Twin</h4>
+                    <p class="text-sm text-slate-400 mb-3">Monitoramento em tempo real de linhas de produção e maquinário agrícola (Agro 4.0).</p>
+                    <span class="text-xs text-blue-500 font-semibold bg-blue-900/20 px-2 py-1 rounded">Alta Demanda em Anápolis</span>
+                </div>
+
+                <!-- Skill 2 -->
+                <div class="bg-slate-800 p-6 rounded-xl hover:bg-slate-750 transition-colors border border-transparent hover:border-emerald-500/50 group relative">
+                    <div class="absolute top-4 right-4 text-[10px] text-slate-600 font-mono">Ref: Agenda 2030</div>
+                    <div class="mb-4 text-emerald-400 group-hover:scale-110 transition-transform"><i data-lucide="leaf" width="32" height="32"></i></div>
+                    <h4 class="text-lg font-bold text-white mb-2">Bioeconomia & ESG</h4>
+                    <p class="text-sm text-slate-400 mb-3">Processos circulares, eficiência energética e redução da pegada de carbono.</p>
+                    <span class="text-xs text-emerald-500 font-semibold bg-emerald-900/20 px-2 py-1 rounded">Essencial no Sudoeste GO</span>
+                </div>
+
+                <!-- Skill 3 -->
+                <div class="bg-slate-800 p-6 rounded-xl hover:bg-slate-750 transition-colors border border-transparent hover:border-amber-500/50 group relative">
+                    <div class="absolute top-4 right-4 text-[10px] text-slate-600 font-mono">Ref: LinkedIn Data 2024</div>
+                    <div class="mb-4 text-amber-400 group-hover:scale-110 transition-transform"><i data-lucide="database" width="32" height="32"></i></div>
+                    <h4 class="text-lg font-bold text-white mb-2">Data Science</h4>
+                    <p class="text-sm text-slate-400 mb-3">O engenheiro precisa saber Python/SQL para transformar dados brutos em decisões de produção.</p>
+                    <span class="text-xs text-amber-500 font-semibold bg-amber-900/20 px-2 py-1 rounded">Transversal (Todas as áreas)</span>
+                </div>
+
+                <!-- Skill 4 -->
+                <div class="bg-slate-800 p-6 rounded-xl hover:bg-slate-750 transition-colors border border-transparent hover:border-purple-500/50 group relative">
+                    <div class="absolute top-4 right-4 text-[10px] text-slate-600 font-mono">Ref: CNI Cibersegurança</div>
+                    <div class="mb-4 text-purple-400 group-hover:scale-110 transition-transform"><i data-lucide="shield-check" width="32" height="32"></i></div>
+                    <h4 class="text-lg font-bold text-white mb-2">Cibersegurança Ind.</h4>
+                    <p class="text-sm text-slate-400 mb-3">Proteção de infraestruturas críticas (usinas de energia e saneamento) contra ataques.</p>
+                    <span class="text-xs text-purple-500 font-semibold bg-purple-900/20 px-2 py-1 rounded">Crítico em Infraestrutura</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: CONCLUSÃO / CALL TO ACTION (INTERACTIVE SIMULATOR) -->
+        <section class="animate-enter delay-3 mb-20">
+            <h2 class="text-3xl font-bold text-white section-title">5. Simulador de Futuros: O Caminho a Seguir</h2>
+            
+            <p class="intro-text">
+                A sustentabilidade do crescimento goiano depende das escolhas que fazemos hoje.
+                <strong>Clique em uma das estratégias abaixo</strong> para projetar o impacto socioeconômico e profissional em 5, 10 e 20 anos.
+            </p>
+
+            <div class="glass-card p-10 rounded-3xl border border-blue-500/30 bg-gradient-to-r from-blue-900/40 to-slate-900/40 relative overflow-hidden">
+                <!-- Decorative Elements -->
+                <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl"></div>
+
+                <div class="relative z-10 flex flex-col items-center">
+                    
+                    <!-- Selection Buttons -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-10">
+                        <!-- Strategy A -->
+                        <div onclick="showScenario('matricula')" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-6 cursor-pointer transition-all hover:scale-[1.02] group">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="p-2 bg-blue-500 rounded text-white group-hover:animate-bounce"><i data-lucide="book-open"></i></div>
+                                <h3 class="text-lg font-bold text-white">Estratégia A: Atualizar Matrizes</h3>
+                            </div>
+                            <p class="text-sm text-slate-400">Foco acadêmico e estrutural. Hibridização curricular nas universidades (IES) para inclusão de IoT e Dados.</p>
+                            <span class="text-xs text-blue-400 mt-3 block font-mono">Ver Projeção &rarr;</span>
+                        </div>
+
+                        <!-- Strategy B -->
+                        <div onclick="showScenario('bootcamp')" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-6 cursor-pointer transition-all hover:scale-[1.02] group">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="p-2 bg-emerald-500 rounded text-white group-hover:animate-bounce"><i data-lucide="rocket"></i></div>
+                                <h3 class="text-lg font-bold text-white">Estratégia B: Bootcamps Tech</h3>
+                            </div>
+                            <p class="text-sm text-slate-400">Foco ágil e disruptivo. Parcerias com SENAI e Indústria para formação intensiva e prática.</p>
+                            <span class="text-xs text-emerald-400 mt-3 block font-mono">Ver Projeção &rarr;</span>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Display Area -->
+                    <div id="timeline-display" class="w-full max-w-3xl hidden bg-slate-900/60 p-8 rounded-2xl border border-slate-700">
+                        <h4 id="scenario-title" class="text-xl font-bold text-white mb-6 text-center"></h4>
+                        <div id="timeline-steps" class="space-y-0">
+                            <!-- Steps will be injected here via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Initial State Message -->
+                    <div id="timeline-placeholder" class="text-center text-slate-500 py-10">
+                        <i data-lucide="bar-chart-2" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
+                        <p>Selecione uma estratégia acima para simular o futuro.</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-slate-800 bg-slate-900/50 py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+            <div>
+                <h4 class="text-white font-bold mb-4 flex items-center gap-2"><i data-lucide="library"></i> Fontes e Referências (2023-2025)</h4>
+                <ul class="space-y-2 text-slate-400">
+                    <li><span class="text-blue-400 font-semibold">[CNI & FIEG]</span> Mapa do Trabalho Industrial e Projeções 2024-2027.</li>
+                    <li><span class="text-emerald-400 font-semibold">[CONFEA/CREA]</span> Dados de Empregabilidade e Registro Profissional 2024.</li>
+                    <li><span class="text-amber-400 font-semibold">[MEC/INEP]</span> Censo da Educação Superior 2023 (Dados de Evasão e Matrícula).</li>
+                    <li><span class="text-purple-400 font-semibold">[UFG/IF Goiano]</span> Estudos Regionais e Acadêmicos sobre Desenvolvimento.</li>
+                    <li><span class="text-rose-400 font-semibold">[WEF & LinkedIn]</span> Relatórios "Future of Jobs 2023" e Tendências de Mercado.</li>
+                </ul>
+            </div>
+            <div class="text-right flex flex-col justify-end">
+                <div class="mb-4">
+                    <p class="text-slate-200 font-bold text-base">Elaborado por: Antonio Balduino Neto</p>
+                    <p class="text-blue-500 text-xs uppercase tracking-wider mt-1 font-bold">Especialista em Foresight Estratégico e Design de Futuros</p>
+                </div>
+                <div class="w-full h-px bg-slate-800 my-2 ml-auto"></div>
+                <p class="text-slate-600 text-xs">Design & Inteligência de Dados © 2025</p>
+                <p class="text-xs text-slate-700 mt-1">v.2.3 - Atualizado com Simulador de Futuros.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Use DOMContentLoaded to make sure the script is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            } else {
+                console.error("Lucide library not loaded.");
+            }
+        });
+
+        // Lógica de Toggle para Detalhes
+        function toggleDetails(id) {
+            const element = document.getElementById(id);
+            const allDetails = document.querySelectorAll('.detail-box');
+            
+            // Fecha todos os outros primeiro para manter a UI limpa
+            allDetails.forEach(el => {
+                if(el.id !== id) {
+                    el.classList.remove('open');
+                }
+            });
+
+            // Toggle do atual
+            const isOpen = element.classList.contains('open');
+            if (isOpen) {
+                element.classList.remove('open');
+            } else {
+                element.classList.add('open');
+                setTimeout(() => {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 300);
+            }
+        }
+
+        // --- LÓGICA DO SIMULADOR DE CENÁRIOS ---
+        const scenarios = {
+            'matricula': {
+                title: "Impacto: Atualização Curricular (Mudança Estrutural)",
+                colorClass: "text-blue-400",
+                steps: [
+                    { year: "5 Anos (2030)", title: "Adaptação Dolorosa", desc: "IES enfrentam resistência, mas surgem os primeiros laboratórios híbridos (físico + digital). O gap de profissionais cai lentamente." },
+                    { year: "10 Anos (2035)", title: "Nova Safra 4.0", desc: "Chegam ao mercado os engenheiros 'nativos digitais', reduzindo drasticamente a dependência de TI externa em obras e fábricas." },
+                    { year: "20 Anos (2045)", title: "Soberania Técnica", desc: "O Brasil deixa de importar soluções de Smart Cities/Agro e passa a exportar tecnologia proprietária criada em universidades locais." }
+                ],
+                dotColor: "border-blue-500 bg-blue-500"
+            },
+            'bootcamp': {
+                title: "Impacto: Bootcamps & Parcerias (Choque de Gestão)",
+                colorClass: "text-emerald-400",
+                steps: [
+                    { year: "5 Anos (2030)", title: "Alívio Imediato", desc: "Milhares de profissionais em transição de carreira preenchem vagas críticas de IoT e Dados no Agro e na Indústria." },
+                    { year: "10 Anos (2035)", title: "Cultura Maker", desc: "A engenharia se torna menos 'escritório' e mais 'prototipagem', com forte integração SENAI-Indústria e inovação ágil." },
+                    { year: "20 Anos (2045)", title: "Formação Líquida", desc: "O diploma é apenas o início. O profissional estuda em ciclos contínuos de 2 anos para não ficar obsoleto (Lifelong Learning)." }
+                ],
+                dotColor: "border-emerald-500 bg-emerald-500"
+            }
+        };
+
+        function showScenario(type) {
+            const display = document.getElementById('timeline-display');
+            const placeholder = document.getElementById('timeline-placeholder');
+            const title = document.getElementById('scenario-title');
+            const stepsContainer = document.getElementById('timeline-steps');
+            const data = scenarios[type];
+
+            // Hide placeholder, show display
+            placeholder.style.display = 'none';
+            display.classList.remove('hidden');
+            display.classList.add('active');
+
+            // Set Title
+            title.textContent = data.title;
+            title.className = `text-xl font-bold mb-8 text-center ${data.colorClass}`;
+
+            // Build Steps HTML
+            stepsContainer.innerHTML = '';
+            data.steps.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.className = `timeline-step`;
+                div.style.transitionDelay = `${index * 200}ms`; // Staggered animation
+                
+                div.innerHTML = `
+                    <div class="timeline-dot ${data.dotColor}"></div>
+                    <h5 class="text-white font-bold text-lg">${step.year} - ${step.title}</h5>
+                    <p class="text-slate-400 text-sm mt-1 leading-relaxed">${step.desc}</p>
+                `;
+                stepsContainer.appendChild(div);
+
+                // Trigger reflow to enable transition
+                setTimeout(() => {
+                    div.classList.add('visible');
+                }, 50);
+            });
+        }
+    </script>
+</body>
+</html>
